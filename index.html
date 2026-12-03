@@ -252,6 +252,15 @@
     text-align: center;
   }
 
+  .sub-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+  .sub-desc { color: var(--sub); font-size: 0.9rem; line-height: 1.8; margin-bottom: 8px; }
+  .char.kv { aspect-ratio: 9 / 16; }
+  .char.kv video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .char.kv .name { top: 0; bottom: auto; padding: 10px 12px 22px; background: linear-gradient(0deg, transparent, rgba(10, 6, 20, 0.85)); font-size: 0.85rem; pointer-events: none; }
+  .fureai { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .fureai img { width: 210px; max-width: 60vw; border-radius: var(--radius); border: 1px solid var(--border); }
+  .fureai .sub-desc { flex: 1 1 220px; min-width: 0; margin: 0; }
+
   /* ===== COMPANY ===== */
   .company-table {
     max-width: 640px;
@@ -370,16 +379,68 @@
              target="_blank" rel="noopener">Google Play でダウンロード</a>
         </div>
         <div class="chars-wrap">
+          <h4 class="sub-title">キャラクター</h4>
           <div class="chars-hint">→ スクロールでもっと見る</div>
           <div class="chars">
-            <div class="char"><img src="./assets/char_sera.jpg" alt="セラ"><div class="name">セラ</div></div>
-            <div class="char"><img src="./assets/char_akari.jpg" alt="アカリ"><div class="name">アカリ</div></div>
-            <div class="char"><img src="./assets/char_hana.jpg" alt="ハナ"><div class="name">ハナ</div></div>
-            <div class="char"><img src="./assets/char_kana.jpg" alt="カナ"><div class="name">カナ</div></div>
-            <div class="char"><img src="./assets/char_rin.jpg" alt="リン"><div class="name">リン</div></div>
-            <div class="char"><img src="./assets/char_aria.jpg" alt="アリア"><div class="name">アリア</div></div>
-            <div class="char"><img src="./assets/char_nana.jpg" alt="ナナ"><div class="name">ナナ</div></div>
-            <div class="char"><img src="./assets/char_mei.jpg" alt="メイ"><div class="name">メイ</div></div>
+            <div class="char"><img src="./assets/char_miyabi.jpg" alt="ミヤビ" loading="lazy"><div class="name">ミヤビ</div></div>
+            <div class="char"><img src="./assets/char_asagi.jpg" alt="アサギ" loading="lazy"><div class="name">アサギ</div></div>
+            <div class="char"><img src="./assets/char_stella.jpg" alt="ステラ" loading="lazy"><div class="name">ステラ</div></div>
+            <div class="char"><img src="./assets/char_elena.jpg" alt="エレナ" loading="lazy"><div class="name">エレナ</div></div>
+            <div class="char"><img src="./assets/char_mao.jpg" alt="マオ" loading="lazy"><div class="name">マオ</div></div>
+            <div class="char"><img src="./assets/char_aoi.jpg" alt="アオイ" loading="lazy"><div class="name">アオイ</div></div>
+            <div class="char"><img src="./assets/char_lulu.jpg" alt="ルル" loading="lazy"><div class="name">ルル</div></div>
+            <div class="char"><img src="./assets/char_teresa.jpg" alt="テレサ" loading="lazy"><div class="name">テレサ</div></div>
+            <div class="char"><img src="./assets/char_azusa.jpg" alt="アズサ" loading="lazy"><div class="name">アズサ</div></div>
+            <div class="char"><img src="./assets/char_momo.jpg" alt="モモ" loading="lazy"><div class="name">モモ</div></div>
+            <div class="char"><img src="./assets/char_giselle.jpg" alt="ジゼル" loading="lazy"><div class="name">ジゼル</div></div>
+            <div class="char"><img src="./assets/char_haruka.jpg" alt="ハルカ" loading="lazy"><div class="name">ハルカ</div></div>
+            <div class="char"><img src="./assets/char_marina.jpg" alt="マリナ" loading="lazy"><div class="name">マリナ</div></div>
+            <div class="char"><img src="./assets/char_yomi.jpg" alt="ヨミ" loading="lazy"><div class="name">ヨミ</div></div>
+            <div class="char"><img src="./assets/char_meru.jpg" alt="メル" loading="lazy"><div class="name">メル</div></div>
+            <div class="char"><img src="./assets/char_akari.jpg" alt="アカリ" loading="lazy"><div class="name">アカリ</div></div>
+            <div class="char"><img src="./assets/char_tomo.jpg" alt="トモ" loading="lazy"><div class="name">トモ</div></div>
+            <div class="char"><img src="./assets/char_yuna.jpg" alt="ユナ" loading="lazy"><div class="name">ユナ</div></div>
+            <div class="char"><img src="./assets/char_saki.jpg" alt="サキ" loading="lazy"><div class="name">サキ</div></div>
+            <div class="char"><img src="./assets/char_ruka.jpg" alt="ルカ" loading="lazy"><div class="name">ルカ</div></div>
+            <div class="char"><img src="./assets/char_noa.jpg" alt="ノア" loading="lazy"><div class="name">ノア</div></div>
+            <div class="char"><img src="./assets/char_mei.jpg" alt="メイ" loading="lazy"><div class="name">メイ</div></div>
+            <div class="char"><img src="./assets/char_kana.jpg" alt="カナ" loading="lazy"><div class="name">カナ</div></div>
+            <div class="char"><img src="./assets/char_ai.jpg" alt="アイ" loading="lazy"><div class="name">アイ</div></div>
+            <div class="char"><img src="./assets/char_rin.jpg" alt="リン" loading="lazy"><div class="name">リン</div></div>
+            <div class="char"><img src="./assets/char_rei.jpg" alt="レイ" loading="lazy"><div class="name">レイ</div></div>
+            <div class="char"><img src="./assets/char_sora.jpg" alt="ソラ" loading="lazy"><div class="name">ソラ</div></div>
+            <div class="char"><img src="./assets/char_nana.jpg" alt="ナナ" loading="lazy"><div class="name">ナナ</div></div>
+            <div class="char"><img src="./assets/char_yuki.jpg" alt="ユキ" loading="lazy"><div class="name">ユキ</div></div>
+            <div class="char"><img src="./assets/char_hana.jpg" alt="ハナ" loading="lazy"><div class="name">ハナ</div></div>
+            <div class="char"><img src="./assets/char_mika.jpg" alt="ミカ" loading="lazy"><div class="name">ミカ</div></div>
+            <div class="char"><img src="./assets/char_riko.jpg" alt="リコ" loading="lazy"><div class="name">リコ</div></div>
+            <div class="char"><img src="./assets/char_sera.jpg" alt="セラ" loading="lazy"><div class="name">セラ</div></div>
+            <div class="char"><img src="./assets/char_aria.jpg" alt="アリア" loading="lazy"><div class="name">アリア</div></div>
+            <div class="char"><img src="./assets/char_luna.jpg" alt="ルナ" loading="lazy"><div class="name">ルナ</div></div>
+          </div>
+        </div>
+        <div class="chars-wrap">
+          <h4 class="sub-title">きせかえ</h4>
+          <p class="sub-desc">衣装を変えると、ホーム画面のキャラが動いて出迎えてくれます。再生ボタンで動きます（音は出ません）。</p>
+          <div class="chars-hint">→ スクロールでもっと見る</div>
+          <div class="chars">
+            <div class="char kv"><video src="./assets/kisekae/k02.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">ミオ（バニー）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/k03.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">アカリ（サキュバス）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/k05.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">メル（白タイツ）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/k06.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">トキ（チャイナ）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/k12.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">ヒバナ（サキュバス）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/m_v030.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">ジゼル（鎧ドレス）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/m_v076.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">サキ（小悪魔）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/m_v098.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">カナ（ビキニアーマー）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/m_v102.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">カレン（新体操）</div></div>
+            <div class="char kv"><video src="./assets/kisekae/m_v114.mp4" muted loop playsinline preload="metadata" controls></video><div class="name">セラ（ビキニアーマー）</div></div>
+          </div>
+        </div>
+        <div class="chars-wrap">
+          <h4 class="sub-title">ふれあい</h4>
+          <div class="fureai">
+            <img src="./assets/fureai_sera.jpg" alt="セラ（ふれあい）" loading="lazy">
+            <p class="sub-desc">ホーム画面のキャラにタッチすると、ゆれたり、表情を変えたりして反応してくれます。さわり方で反応が変わります。</p>
           </div>
         </div>
       </div>
