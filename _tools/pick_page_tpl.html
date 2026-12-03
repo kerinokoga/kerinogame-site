@@ -1,0 +1,55 @@
+<title>ホームページの絵えらび</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#fbf7f4;--fg:#3b2a33;--sub:#8a7480;--card:#fff;--line:#eadfe3;--acc:#d65c88}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1519;--fg:#f1e6ea;--sub:#b29aa5;--card:#281e24;--line:#3d2f37;--acc:#ff86b0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1519;--fg:#f1e6ea;--sub:#b29aa5;--card:#281e24;--line:#3d2f37;--acc:#ff86b0;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-size:15px;line-height:1.6;padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:10px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 6px}.lead{color:var(--sub);font-size:13px;margin:10px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tabs button.cur{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+.c.on{border-color:var(--acc)}
+.c h2{font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}
+.o{display:flex;gap:6px}
+.o button{flex:1;min-width:0;border:3px solid transparent;border-radius:8px;padding:0;background:transparent;cursor:pointer;color:var(--sub);font:inherit;font-size:11px}
+.o button img{display:block;width:100%;border-radius:5px}
+.o button.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.m{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:9/16}
+.m video,.m img{width:100%;height:100%;object-fit:cover;display:block}
+.m button{position:absolute;inset:0;border:0;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.sel{width:100%;margin-top:6px;border:2px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-size:13px;padding:7px;cursor:pointer}
+.c.on .sel{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:13px;color:var(--sub)}.bar.err{color:#d33}
+</style>
+<header><h1>ホームページの絵えらび</h1><div class="tabs" id="tabs"></div></header>
+<p class="lead" id="lead"></p>
+<main id="m" class="grid"></main>
+<div class="bar" id="st">読み込み中…</div>
+<script>
+const D=/*DATA*/;
+const T=[["chars","キャラ欄","載せたいキャラの絵を押してください（1 人 1 枚・もう一度押すと外れます）。押さなかったキャラは載せません。絵は「開始時」と「30%」の 2 種類です。"],["kisekae","きせかえ","「きせかえ」の紹介欄に載せたい動画を選んでください（4〜8 本くらいがおすすめ）。▶ で再生できます。"],["fureai","ふれあい","「ふれあい」の紹介欄に載せたいキャラを選んでください（2〜4 人くらいがおすすめ）。"]];
+let S={chars:{},kisekae:{},fureai:{}},db=null,cur="chars";const tm={},st=document.getElementById("st");
+function n(k){return Object.keys(S[k]).filter(a=>a!=="savedAt"&&S[k][a]).length}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function tabs(){const t=document.getElementById("tabs");t.textContent="";for(const [k,lab] of T){const b=el("button",k===cur?"cur":"",lab+" "+n(k));b.type="button";b.onclick=()=>{cur=k;tabs();build();scrollTo(0,0)};t.append(b)}}
+function build(){document.getElementById("lead").textContent=T.find(x=>x[0]===cur)[2];const m=document.getElementById("m");m.textContent="";
+ for(const r of D[cur]){const c=el("div","c");c.append(el("h2","",r.name));
+  if(cur==="chars"){const o=el("div","o");const bs=[];const paint=()=>{const v=S.chars[r.k];bs.forEach(([k,b])=>b.className=v===k?"on":"");c.className="c"+(v?" on":"")};
+   for(const [k,lab,fn] of r.opts){const b=el("button");b.type="button";const i=document.createElement("img");i.src=fn;i.loading="lazy";i.alt=r.name+" "+lab;b.append(i,document.createTextNode(lab));b.onclick=()=>{if(S.chars[r.k]===k)delete S.chars[r.k];else S.chars[r.k]=k;paint();tabs();save("chars")};bs.push([k,b]);o.append(b)}
+   c.append(o);paint()}
+  else{const w=el("div","m");
+   if(cur==="kisekae"){const p=el("button","","▶ 再生");p.type="button";p.onclick=()=>{const v=document.createElement("video");v.src=r.f;v.muted=true;v.loop=true;v.playsInline=true;v.controls=true;w.textContent="";w.append(v);v.play().catch(()=>{})};w.append(p)}
+   else{const i=document.createElement("img");i.src=r.f;i.loading="lazy";i.alt=r.name;w.append(i)}
+   const b=el("button","sel");b.type="button";const paint=()=>{const v=!!S[cur][r.k];c.className="c"+(v?" on":"");b.textContent=v?"✓ 載せる":"載せる"};
+   b.onclick=()=>{if(S[cur][r.k])delete S[cur][r.k];else S[cur][r.k]=1;paint();tabs();save(cur)};c.append(w,b);paint()}
+  m.append(c)}}
+function save(k){clearTimeout(tm[k]);st.textContent="保存中…";st.className="bar";tm[k]=setTimeout(async()=>{if(!db){st.textContent="保存先に接続できません。選んだ内容をチャットで送ってください";st.className="bar err";return}
+ try{const o=Object.assign({},S[k]);o.savedAt=new Date().toISOString();await db.doc("kerinopick/"+k).set(o);st.textContent="保存しました（キャラ "+n("chars")+"・きせかえ "+n("kisekae")+"・ふれあい "+n("fureai")+"）";st.className="bar"}catch(e){st.textContent="保存できませんでした: "+(e&&e.code?e.code:e);st.className="bar err"}},200)}
+(async()=>{try{db=window.claude?await window.claude.use("db"):null;if(db){const snap=await db.collection("kerinopick").get();snap.docs.forEach(x=>{const o={};for(const [a,b] of Object.entries(Object.assign({},x.data()||{}))){if(a!=="savedAt"&&(typeof b==="number"||typeof b==="string"))o[a]=b}if(S[x.id])S[x.id]=o})}}catch(e){}
+ tabs();build();if(!db){st.textContent="保存先に接続できません。選んだ内容をチャットで送ってください";st.className="bar err"}else st.textContent="押すと自動で保存されます"})();
+</script>
