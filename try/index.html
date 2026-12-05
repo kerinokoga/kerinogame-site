@@ -176,14 +176,14 @@ function startStage(){
   for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
   G = {S, imgs, lv:0, prev:0, fade:0, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
   $("goal").innerHTML = '<span class="nb">壊すほどイラストが変化！</span><span class="nb">ぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
-  ultEnd(true); $("ultv").src = "assets/ult_"+S.key+".mp4"; vload(S.key); gsay(S.key,"start");
+  ultEnd(true); if(!$("ultv").getAttribute("src")) $("ultv").src = "assets/ult_sera.mp4"; vload(S.key); vload("sera"); gsay(S.key,"start");
   spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
 function launch(){ for(const b of G.balls) if(b.stuck){ const a = (-90 + (Math.random()*50-25))*Math.PI/180; b.vx = Math.cos(a)*G.S.speed; b.vy = Math.sin(a)*G.S.speed; b.stuck = false; } G.ready = false; }
 function hud(){ const n = G.blocks.filter(b=>b.on).length; $("left").textContent = "のこり "+n; $("gi").style.width = Math.min(100,G.gauge)+"%"; $("ult").disabled = G.gauge<100; }
 // 奥義: ボイス＋奥義アニメ（タップでスキップ）→ 終わったら貫通ボールが増える
-$("ult").onclick = () => { if(!G || G.gauge<100 || G.pause || G.done) return; G.gauge = 0; hud(); gsay(G.S.key,"ult"); beep(880,0.25,0.07);
+$("ult").onclick = () => { if(!G || G.gauge<100 || G.pause || G.done) return; G.gauge = 0; hud(); gsay("sera","ult"); beep(880,0.25,0.07);
   const v = $("ultv"); G.pause = true; $("ultw").hidden = false; try{ v.currentTime = 0; }catch(e){} const p = v.play(); if(p) p.catch(()=>ultEnd()); };
 $("ultv").addEventListener("ended", ()=>ultEnd()); $("ultv").addEventListener("error", ()=>ultEnd()); $("ultw").onclick = () => ultEnd();
 function ultEnd(quiet){ const was = G && G.pause; $("ultw").hidden = true; $("ultv").pause(); if(!G) return; G.pause = false; if(was && !quiet) ultFire(); }
