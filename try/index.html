@@ -14,8 +14,12 @@
   :root { --bg:#0d0918; --bg2:#161028; --panel:rgba(255,255,255,.05); --border:rgba(255,255,255,.12); --accent:#ff6fae; --accent2:#a06bff; --gold:#ffd84d; --text:#f0edf8; --sub:#a89fc0; --radius:18px; color-scheme:dark; }
   * { margin:0; padding:0; box-sizing:border-box; }
   [hidden] { display:none !important; }
+  .nb { display:inline-block; }
+  p, h1, h2, li, .small { word-break:auto-phrase; line-break:strict; overflow-wrap:anywhere; }
+  .goal { margin:0 0 10px; text-align:center; font-size:14px; color:var(--text); }
+  .goal b { color:var(--gold); }
   body { background:radial-gradient(1200px 600px at 50% -10%, #2a1848 0%, var(--bg) 60%) fixed, var(--bg); color:var(--text); font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; line-height:1.7; font-size:15px; min-height:100dvh; overflow-x:hidden;
-    padding:12px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); }
+    padding:12px max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); }
   h1,h2,.brand,.btn { font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif; }
   .wrap { max-width:460px; margin:0 auto; }
   header { display:flex; align-items:center; gap:10px; padding:4px 0 10px; }
@@ -44,15 +48,23 @@
   .gauge i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--accent)); transition:width .2s; }
   #ult { border:0; border-radius:999px; padding:8px 16px; font:inherit; font-weight:700; color:#2a1700; background:var(--gold); cursor:pointer; white-space:nowrap; }
   #ult:disabled { background:rgba(255,255,255,.12); color:var(--sub); cursor:default; }
-  .reward video { display:block; width:100%; max-width:min(300px, calc((100dvh - 330px) * 9 / 16)); margin:14px auto 0; border-radius:16px; border:2px solid var(--gold); background:#000; aspect-ratio:9/16; object-fit:cover; }
+  .reward video { display:block; width:100%; max-width:min(300px, calc((100dvh - 400px) * 9 / 16)); margin:14px auto 0; border-radius:16px; border:2px solid var(--gold); background:#000; aspect-ratio:9/16; object-fit:cover; }
   .badge { display:inline-block; font-size:12px; font-weight:700; color:#2a1700; background:var(--gold); border-radius:999px; padding:2px 12px; margin-bottom:8px; }
-  #stage { position:relative; width:100%; max-width:min(300px, calc((100dvh - 300px) * 9 / 16)); aspect-ratio:9/16; margin:14px auto 0; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #stage { position:relative; width:100%; max-width:min(300px, calc((100dvh - 400px) * 9 / 16)); aspect-ratio:9/16; margin:14px auto 0; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
   #stage img, #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
   #stage video { opacity:0; transition:opacity .18s linear; }
   #stage video.on { opacity:1; }
   #fst { min-height:24px; margin-top:8px; text-align:center; color:var(--accent); font-weight:700; font-size:14px; }
   .small { font-size:12px; color:var(--sub); text-align:center; margin-top:10px; }
   .small a { color:var(--sub); }
+  .cta { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff;
+    background:linear-gradient(90deg,#2a1450,#4a1d6b 55%,#b0387a); border-top:1px solid rgba(255,255,255,.25); box-shadow:0 -8px 24px rgba(0,0,0,.45);
+    padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); }
+  .cta img { width:56px; height:56px; border-radius:12px; object-fit:cover; border:2px solid var(--gold); flex:none; }
+  .cta .t { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.35; }
+  .cta .t b { font-family:"M PLUS Rounded 1c",sans-serif; font-size:16px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cta .t small { font-size:11px; color:#f3e6ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cta .go { flex:none; text-align:center; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:13px; line-height:1.25; color:#2a1700; background:var(--gold); border-radius:14px; padding:8px 12px; }
   /* 年齢確認 */
   #gate { position:fixed; inset:0; z-index:50; background:rgba(8,5,16,.97); display:flex; align-items:center; justify-content:center;
     padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px)); }
@@ -67,13 +79,13 @@
   <div class="box" id="gask">
     <div class="n18">18+</div>
     <h2 id="gt">年齢の確認</h2>
-    <p>このページには、18 歳未満の方には適さない表現が含まれます。<br>あなたは 18 歳以上ですか？</p>
+    <p><span class="nb">このページには、</span><span class="nb">18 歳未満の方には適さない</span><span class="nb">表現が含まれます。</span><br><span class="nb">あなたは 18 歳以上ですか？</span></p>
     <button class="btn" type="button" id="gy">はい（18 歳以上です）</button>
     <button class="btn ghost" type="button" id="gn">いいえ</button>
   </div>
   <div class="box" id="gno" hidden>
     <h2>ご利用いただけません</h2>
-    <p>このページは 18 歳以上の方を対象としています。<br>申し訳ありませんが、ページを閉じてください。</p>
+    <p><span class="nb">このページは 18 歳以上の方を</span><span class="nb">対象としています。</span><br><span class="nb">申し訳ありませんが、</span><span class="nb">ページを閉じてください。</span></p>
   </div>
 </div>
 
@@ -81,21 +93,9 @@
   <header><img src="../assets/logo.png" alt=""><span class="brand">ぶろっくぶれいかー♡</span><span class="tag">おためしプレイ</span></header>
   <div class="steps" id="steps"><div>① きせかえ</div><div>② きせかえ</div><div>③ ふれあい</div></div>
 
-  <!-- はじめ -->
-  <section class="card" id="s-intro">
-    <h1>ブロックを壊して、<br><em>ごほうび</em>をもらおう。</h1>
-    <p>美少女×ブロック崩し「ぶろっくぶれいかー♡」を、インストールなしで少しだけ遊べます。</p>
-    <ul class="how">
-      <li><b>ステージ 1</b><span>クリアで きせかえ動画「メル（白タイツ）」</span></li>
-      <li><b>ステージ 2</b><span>クリアで きせかえ動画「サキ（小悪魔）」</span></li>
-      <li><b>ステージ 3</b><span>クリアで セラと「ふれあい」</span></li>
-    </ul>
-    <button class="btn" type="button" id="b-start">あそんでみる</button>
-    <p class="small">指（マウス）を左右に動かしてバーを操作します。ボールを落としてもやり直せます。</p>
-  </section>
-
   <!-- ゲーム -->
   <section id="s-game" hidden>
+    <p class="goal" id="goal"></p>
     <canvas id="cv" width="360" height="480" aria-label="ブロック崩し"></canvas>
     <div class="hud"><span id="left">のこり 0</span><div class="gauge" aria-hidden="true"><i id="gi"></i></div><button type="button" id="ult" disabled>奥義</button></div>
   </section>
@@ -104,7 +104,7 @@
   <section class="card reward" id="s-reward" hidden>
     <span class="badge">ごほうび GET</span>
     <h2 id="r-title"></h2>
-    <p>きせかえを手に入れると、ホーム画面でキャラが動きます。</p>
+    <p><span class="nb">きせかえを手に入れると、</span><span class="nb">ホーム画面でキャラが動きます。</span></p>
     <video id="r-video" muted loop playsinline preload="none"></video>
     <button class="btn" type="button" id="b-next">つぎのステージへ</button>
   </section>
@@ -113,14 +113,18 @@
   <section class="card" id="s-fureai" hidden>
     <span class="badge">ごほうび GET</span>
     <h2>セラと「ふれあい」</h2>
-    <p>頭をなでる／胸をタップ／ほかをタップ／すばやく連打、で反応が変わります。</p>
+    <p><span class="nb">頭をなでる／</span><span class="nb">胸をタップ／</span><span class="nb">ほかをタップ／</span><span class="nb">すばやく連打、で</span><span class="nb">反応が変わります。</span></p>
     <div id="stage"><img src="assets/sera_base.jpg" alt="セラ"></div>
     <div id="fst">さわってみてください</div>
     <button class="btn ghost" type="button" id="b-mute" aria-pressed="false">声を消す</button>
-    <a class="btn" href="https://play.google.com/store/apps/details?id=com.kerinogame.gachablockbreaker" target="_blank" rel="noopener">つづきはアプリで（無料）</a>
-    <p class="small">アプリでは、もっとたくさんのキャラ・きせかえ・ふれあいが楽しめます。<br>Android 向け／基本プレイ無料（アイテム課金あり）</p>
+    <p class="small"><span class="nb">アプリでは、もっとたくさんの</span><span class="nb">キャラ・きせかえ・ふれあいが</span><span class="nb">楽しめます。</span></p>
   </section>
 
+  <a class="cta" href="https://play.google.com/store/apps/details?id=com.kerinogame.gachablockbreaker" target="_blank" rel="noopener" aria-label="Google Play で ぶろっくぶれいかー♡ を無料ダウンロード">
+    <img src="assets/cta_face.jpg" alt="">
+    <span class="t"><b>ぶろっくぶれいかー♡</b><small>美少女 × ブロック崩し・無料</small></span>
+    <span class="go">Google Play<br>で入手</span>
+  </a>
   <p class="small"><a href="../">公式サイト</a>　・　<a href="../legal.html">利用規約・プライバシーポリシー</a></p>
 </div>
 
@@ -128,21 +132,19 @@
 "use strict";
 const $ = id => document.getElementById(id);
 // ---------- 年齢確認 ----------
-function enter(){ $("gate").hidden = true; $("app").hidden = false; try{ sessionStorage.setItem("age18","1") }catch(e){} }
+function enter(){ $("gate").hidden = true; $("app").hidden = false; try{ sessionStorage.setItem("age18","1") }catch(e){} si = 0; startStage(); }
 $("gy").onclick = enter;
 $("gn").onclick = () => { $("gask").hidden = true; $("gno").hidden = false; };
-try{ if(sessionStorage.getItem("age18")==="1") enter() }catch(e){}
 
 // ---------- 進行 ----------
 const STAGES = [
-  {img:"../assets/char_meru.jpg", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
-  {img:"../assets/char_saki.jpg", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
-  {img:"../assets/char_sera.jpg", cols:6, rows:5, speed:290, reward:null},
+  {goal:"きせかえ動画「メル（白タイツ）」", img:"../assets/char_meru.jpg", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
+  {goal:"きせかえ動画「サキ（小悪魔）」", img:"../assets/char_saki.jpg", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
+  {goal:"セラと「ふれあい」", img:"../assets/char_sera.jpg", cols:6, rows:5, speed:290, reward:null},
 ];
 let si = 0;
-function show(id){ for(const s of ["s-intro","s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function show(id){ for(const s of ["s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
 function steps(){ [...$("steps").children].forEach((d,i)=>{ d.className = i<si ? "got" : (i===si ? "cur" : ""); if(i<si && !d.textContent.startsWith("✓")) d.textContent = "✓ "+d.textContent.slice(2); }); }
-$("b-start").onclick = () => { si = 0; startStage(); };
 $("b-next").onclick = () => { $("r-video").pause(); startStage(); };
 function cleared(){
   const r = STAGES[si].reward; si++; steps();
@@ -161,6 +163,7 @@ function startStage(){
   const bw = (W-16)/S.cols, bh = 22, blocks = [];
   for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
   G = {S, img, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
+  $("goal").innerHTML = '<span class="nb">ブロックをぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
   spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
@@ -242,6 +245,7 @@ function fureaiInit(){
   $("b-mute").onclick = () => { mute = !mute; $("b-mute").setAttribute("aria-pressed", mute); $("b-mute").textContent = mute ? "声を出す" : "声を消す"; if(mute && voice) voice.pause(); };
 }
 steps();
+try{ if(sessionStorage.getItem("age18")==="1") enter() }catch(e){}
 </script>
 </body>
 </html>
