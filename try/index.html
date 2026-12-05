@@ -165,7 +165,7 @@ const COLORS = ["#ff6fae","#a06bff","#ffd84d","#5fd0ff","#7be0a0"];
 let G = null, raf = 0, actx = null, gmute = false, vsrc = null, vend = 0, selT = 0; const VB = {};
 // 音は年齢確認の「はい」やタップのときに使えるようにする（スマホは操作の後しか鳴らせない）
 function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
-function vload(key){ for(const n of ["start","d30","d60","dmg","ult","win","sel"]){ const id = key+"_"+n; if(VB[id] || (n==="ult" && key!=="sera")) continue; VB[id] = fetch("assets/v_"+id+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).catch(()=>null); } }
+function vload(key, list){ for(const n of list || ["start","d30","d60","dmg","win","sel"]){ const id = key+"_"+n; if(VB[id]) continue; VB[id] = fetch("assets/v_"+id+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>{ const r = ac().decodeAudioData(b,ok,ng); if(r && r.catch) r.catch(()=>{}); })).catch(()=>null); } }
 function vstop(){ try{ if(vsrc) vsrc.stop(); }catch(e){} vsrc = null; vend = 0; }
 function gsay(key, n, low){ const p = VB[key+"_"+n]; if(!p || gmute) return; p.then(buf=>{ if(!buf || !actx || gmute) return; if(low && actx.currentTime < vend) return; vstop(); const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(); vsrc = s; vend = actx.currentTime+buf.duration; }); }
 $("snd").onclick = () => { gmute = !gmute; $("snd").setAttribute("aria-pressed", !gmute); $("snd").textContent = gmute ? "音 OFF" : "音 ON"; if(gmute) vstop(); else ac(); };
@@ -176,7 +176,7 @@ function startStage(){
   for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
   G = {S, imgs, lv:0, prev:0, fade:0, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
   $("goal").innerHTML = '<span class="nb">壊すほどイラストが変化！</span><span class="nb">ぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
-  ultEnd(true); if(!$("ultv").getAttribute("src")) $("ultv").src = "assets/ult_sera.mp4"; vload(S.key); vload("sera"); gsay(S.key,"start");
+  ultEnd(true); if(!$("ultv").getAttribute("src")) $("ultv").src = "assets/ult_sera.mp4"; vload(S.key); vload("sera",["ult"]); gsay(S.key,"start");
   spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
