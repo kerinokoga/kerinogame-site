@@ -138,9 +138,9 @@ $("gn").onclick = () => { $("gask").hidden = true; $("gno").hidden = false; };
 
 // ---------- 進行 ----------
 const STAGES = [
-  {goal:"きせかえ動画「メル（白タイツ）」", img:"../assets/char_meru.jpg", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
-  {goal:"きせかえ動画「サキ（小悪魔）」", img:"../assets/char_saki.jpg", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
-  {goal:"セラと「ふれあい」", img:"../assets/char_sera.jpg", cols:6, rows:5, speed:290, reward:null},
+  {goal:"きせかえ動画「メル（白タイツ）」", key:"meru", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
+  {goal:"きせかえ動画「サキ（小悪魔）」", key:"saki", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
+  {goal:"セラと「ふれあい」", key:"sera", cols:6, rows:5, speed:290, reward:null},
 ];
 let si = 0;
 function show(id){ for(const s of ["s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
@@ -159,11 +159,11 @@ const COLORS = ["#ff6fae","#a06bff","#ffd84d","#5fd0ff","#7be0a0"];
 let G = null, raf = 0, actx = null;
 function beep(f, t=0.05, v=0.05){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+t); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+t); }catch(e){} }
 function startStage(){
-  const S = STAGES[si], img = new Image(); img.src = S.img;
+  const S = STAGES[si], imgs = [0,30,60,100].map(n => { const i = new Image(); i.src = "assets/st_"+S.key+"_"+n+".jpg"; return i; });
   const bw = (W-16)/S.cols, bh = 22, blocks = [];
   for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
-  G = {S, img, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
-  $("goal").innerHTML = '<span class="nb">ブロックをぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
+  G = {S, imgs, lv:0, prev:0, fade:0, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
+  $("goal").innerHTML = '<span class="nb">壊すほどイラストが変化！</span><span class="nb">ぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
   spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
@@ -185,23 +185,27 @@ function step(dt){
       if(b.x+6>k.x && b.x-6<k.x+k.w && b.y+6>k.y && b.y-6<k.y+k.h){
         k.on = false; G.gauge += 100/Math.max(8, G.total*0.45); beep(520+Math.random()*200);
         if(!b.pierce){ const ox = Math.min(b.x+6-k.x, k.x+k.w-(b.x-6)), oy = Math.min(b.y+6-k.y, k.y+k.h-(b.y-6)); if(ox<oy) b.vx = -b.vx; else b.vy = -b.vy; }
-        hud(); break; } }
+        level(); hud(); break; } }
   }
   G.balls = G.balls.filter(b => b.y < H+20);
   if(!G.balls.length) spawn();
   if(!G.done && G.blocks.every(k=>!k.on)){ G.done = performance.now(); beep(660,0.15,0.07); setTimeout(()=>beep(990,0.3,0.07),150); }
 }
+// 壊した割合で絵が変わる（本編と同じ 0 → 30% → 60% → 全部）
+function level(){ const n = G.blocks.filter(k=>!k.on).length, r = n/G.total, lv = n>=G.total ? 3 : r>=0.6 ? 2 : r>=0.3 ? 1 : 0; if(lv>G.lv){ G.prev = G.lv; G.lv = lv; G.fade = performance.now(); beep(740,0.18,0.06); } }
+function pic(im, a){ if(!(im.complete && im.naturalWidth)) return; const s = Math.max(W/im.naturalWidth, H/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s; cx.globalAlpha = a; cx.drawImage(im,(W-w)/2,0,w,h); cx.globalAlpha = 1; }
 function draw(){
   cx.clearRect(0,0,W,H);
-  if(G.img.complete && G.img.naturalWidth){ const s = Math.max(W/G.img.naturalWidth, H/G.img.naturalHeight), w = G.img.naturalWidth*s, h = G.img.naturalHeight*s; cx.drawImage(G.img,(W-w)/2,0,w,h); }
-  if(!G.done){ cx.fillStyle = "rgba(13,9,24,.35)"; cx.fillRect(0,0,W,H); }
+  const f = G.fade ? Math.min(1,(performance.now()-G.fade)/450) : 1;
+  if(f<1) pic(G.imgs[G.prev],1); pic(G.imgs[G.lv],f);
+  if(!G.done){ cx.fillStyle = "rgba(13,9,24,.22)"; cx.fillRect(0,0,W,H); }
   for(const k of G.blocks){ if(!k.on) continue; cx.fillStyle = k.c; rr(k.x,k.y,k.w,k.h,6); cx.fill(); cx.fillStyle = "rgba(255,255,255,.28)"; rr(k.x+2,k.y+2,k.w-4,6,3); cx.fill(); }
   cx.fillStyle = "#fff"; rr(G.px-G.pw/2,H-36,G.pw,12,6); cx.fill();
   for(const b of G.balls){ cx.beginPath(); cx.arc(b.x,b.y,6,0,7); cx.fillStyle = b.pierce ? "#ffd84d" : "#fff"; cx.fill(); }
   cx.textAlign = "center"; cx.font = '800 15px "M PLUS Rounded 1c",sans-serif'; cx.fillStyle = "#fff"; cx.shadowColor = "#000"; cx.shadowBlur = 6;
   cx.fillText("ステージ "+(si+1)+" / "+STAGES.length, W/2, 30);
   if(G.ready && !G.done){ cx.font = '700 14px "Noto Sans JP",sans-serif'; cx.fillText("タップでスタート", W/2, H-70); }
-  if(G.done){ cx.font = '800 40px "M PLUS Rounded 1c",sans-serif'; cx.fillStyle = "#ffd84d"; cx.fillText("CLEAR!", W/2, H/2); }
+  if(G.done){ cx.font = '800 40px "M PLUS Rounded 1c",sans-serif'; cx.fillStyle = "#ffd84d"; cx.fillText("CLEAR!", W/2, 84); }
   cx.shadowBlur = 0;
 }
 function rr(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
@@ -209,7 +213,7 @@ function loop(t){
   const dt = Math.min(0.033, (t-(G.last||t))/1000); G.last = t;
   if(!G.done){ step(dt/2); if(!G.done) step(dt/2); }
   draw();
-  if(G.done && performance.now()-G.done > 1300){ cleared(); return; }
+  if(G.done && performance.now()-G.done > 2600){ cleared(); return; }
   raf = requestAnimationFrame(loop);
 }
 
