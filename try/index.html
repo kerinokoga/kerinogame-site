@@ -54,9 +54,9 @@
   .gauge i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--accent)); transition:width .2s; }
   #ult { border:0; border-radius:999px; padding:8px 16px; font:inherit; font-weight:700; color:#2a1700; background:var(--gold); cursor:pointer; white-space:nowrap; }
   #ult:disabled { background:rgba(255,255,255,.12); color:var(--sub); cursor:default; }
-  .reward video { display:block; width:100%; max-width:min(300px, calc((100dvh - 400px) * 9 / 16)); margin:14px auto 0; border-radius:16px; border:2px solid var(--gold); background:#000; aspect-ratio:9/16; object-fit:cover; }
+  .reward video { display:block; width:100%; max-width:100%; margin:14px auto 0; border-radius:16px; border:2px solid var(--gold); background:#000; aspect-ratio:9/16; object-fit:cover; }
   .badge { display:inline-block; font-size:12px; font-weight:700; color:#2a1700; background:var(--gold); border-radius:999px; padding:2px 12px; margin-bottom:8px; }
-  #stage { position:relative; width:100%; max-width:min(300px, calc((100dvh - 400px) * 9 / 16)); aspect-ratio:9/16; margin:14px auto 0; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #stage { position:relative; width:100%; max-width:100%; aspect-ratio:9/16; margin:14px auto 0; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
   #stage img, #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
   #stage video { opacity:0; transition:opacity .18s linear; }
   #stage video.on { opacity:1; }
@@ -144,9 +144,9 @@ $("gn").onclick = () => { $("gask").hidden = true; $("gno").hidden = false; };
 
 // ---------- 進行 ----------
 const STAGES = [
-  {goal:"きせかえ動画「メル（白タイツ）」", key:"meru", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
-  {goal:"きせかえ動画「サキ（小悪魔）」", key:"saki", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
-  {goal:"セラと「ふれあい」", key:"sera", cols:6, rows:5, speed:290, reward:null},
+  {goal:"きせかえ動画「メル（白タイツ）」", key:"meru", cols:5, rows:3, speed:350, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
+  {goal:"きせかえ動画「サキ（小悪魔）」", key:"saki", cols:6, rows:4, speed:380, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
+  {goal:"セラと「ふれあい」", key:"sera", cols:6, rows:5, speed:410, reward:null},
 ];
 let si = 0;
 function show(id){ for(const s of ["s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
