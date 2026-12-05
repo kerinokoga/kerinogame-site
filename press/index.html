@@ -181,6 +181,18 @@
   }
   footer a { color: var(--sub); text-decoration: none; margin: 0 12px; }
   footer a:hover { color: var(--accent); }
+  /* ===== スマホの改行（2026-12-05）===== */
+  body { line-break: strict; overflow-wrap: anywhere; }
+  h1, h2, h3, h4, .hero p, .desc, .sub-desc, #contact p, .platform { word-break: auto-phrase; text-wrap: balance; }
+  .btn, footer .links a { white-space: nowrap; }
+  footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+  footer .links a { margin: 0; }
+  @media (max-width: 640px) {
+    table.info, table.info tbody, table.info tr, table.info th, table.info td { display: block; width: auto; }
+    table.info th { padding: 12px 6px 0; font-size: 0.82rem; }
+    table.info td { padding: 2px 6px 12px; }
+    table.info tr + tr td { border-top: 0; }
+  }
 </style>
 </head>
 <body>

@@ -80,6 +80,12 @@
     color: #888;
     font-size: 0.85em;
   }
+  /* ===== スマホの改行（2026-12-05）===== */
+  body { line-break: strict; overflow-wrap: anywhere; }
+  h1, h2, h3, h4, .hero p, .desc, .sub-desc, #contact p, .platform { word-break: auto-phrase; text-wrap: balance; }
+  .btn, footer .links a { white-space: nowrap; }
+  footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+  footer .links a { margin: 0; }
 </style>
 </head>
 <body>

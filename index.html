@@ -322,6 +322,21 @@
   }
   .socials svg { width: 20px; height: 20px; fill: var(--text); }
   .socials a:hover svg { fill: var(--accent); }
+  /* ===== スマホの改行（2026-12-05）===== */
+  body { line-break: strict; overflow-wrap: anywhere; }
+  h1, h2, h3, h4, .hero p, .desc, .sub-desc, #contact p, .platform { word-break: auto-phrase; text-wrap: balance; }
+  .btn, footer .links a { white-space: nowrap; }
+  footer .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+  footer .links a { margin: 0; }
+  .hero h1 span { display: inline-block; }
+  @media (max-width: 640px) {
+    .hero p br, #contact p br { display: none; }
+    .hero h1 { font-size: clamp(2rem, 10vw, 2.6rem); }
+    .btn { font-size: 0.95rem; padding-left: 22px; padding-right: 22px; }
+    .company-table { padding: 6px 18px; }
+    .company-table th, .company-table td { font-size: 0.88rem; }
+    .company-table th { white-space: nowrap; padding-right: 14px; }
+  }
 </style>
 </head>
 <body>
