@@ -43,6 +43,12 @@
   .btn.ghost { background:transparent; border:1px solid var(--border); box-shadow:none; color:var(--text); font-size:14px; padding:10px; }
   .btn:active { transform:translateY(1px); }
   #cv { display:block; width:100%; aspect-ratio:3/4; border-radius:16px; border:1px solid var(--border); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #cvw { position:relative; }
+  #ultw { position:absolute; inset:0; border-radius:16px; overflow:hidden; background:#000; cursor:pointer; }
+  #ultw video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  #ultw span { position:absolute; right:10px; bottom:8px; font-size:11px; color:#fff; text-shadow:0 0 4px #000; opacity:.8; }
+  #snd { border:1px solid var(--border); border-radius:999px; padding:8px 10px; font:inherit; font-size:12px; color:var(--text); background:transparent; cursor:pointer; white-space:nowrap; }
+  #snd[aria-pressed=false] { color:var(--sub); }
   .hud { display:flex; align-items:center; gap:10px; margin:10px 0 0; font-size:13px; color:var(--sub); }
   .gauge { flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; }
   .gauge i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--accent)); transition:width .2s; }
@@ -96,8 +102,8 @@
   <!-- ゲーム -->
   <section id="s-game" hidden>
     <p class="goal" id="goal"></p>
-    <canvas id="cv" width="360" height="480" aria-label="ブロック崩し"></canvas>
-    <div class="hud"><span id="left">のこり 0</span><div class="gauge" aria-hidden="true"><i id="gi"></i></div><button type="button" id="ult" disabled>奥義</button></div>
+    <div id="cvw"><canvas id="cv" width="360" height="480" aria-label="ブロック崩し"></canvas><div id="ultw" hidden><video id="ultv" muted playsinline preload="auto"></video><span>タップでスキップ</span></div></div>
+    <div class="hud"><span id="left">のこり 0</span><div class="gauge" aria-hidden="true"><i id="gi"></i></div><button type="button" id="ult" disabled>奥義</button><button type="button" id="snd" aria-pressed="true">音 ON</button></div>
   </section>
 
   <!-- きせかえのごほうび -->
@@ -132,7 +138,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 // ---------- 年齢確認 ----------
-function enter(){ $("gate").hidden = true; $("app").hidden = false; try{ sessionStorage.setItem("age18","1") }catch(e){} si = 0; startStage(); }
+function enter(){ $("gate").hidden = true; $("app").hidden = false; try{ sessionStorage.setItem("age18","1") }catch(e){} ac(); si = 0; startStage(); }
 $("gy").onclick = enter;
 $("gn").onclick = () => { $("gask").hidden = true; $("gno").hidden = false; };
 
@@ -145,10 +151,10 @@ const STAGES = [
 let si = 0;
 function show(id){ for(const s of ["s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
 function steps(){ [...$("steps").children].forEach((d,i)=>{ d.className = i<si ? "got" : (i===si ? "cur" : ""); if(i<si && !d.textContent.startsWith("✓")) d.textContent = "✓ "+d.textContent.slice(2); }); }
-$("b-next").onclick = () => { $("r-video").pause(); startStage(); };
+$("b-next").onclick = () => { $("r-video").pause(); clearTimeout(selT); startStage(); };
 function cleared(){
-  const r = STAGES[si].reward; si++; steps();
-  if(r){ $("r-title").textContent = r.title; const v = $("r-video"); v.src = r.video; v.play().catch(()=>{}); $("b-next").textContent = si===STAGES.length-1 ? "さいごのステージへ" : "つぎのステージへ"; show("s-reward"); }
+  const r = STAGES[si].reward, key = STAGES[si].key; si++; steps();
+  if(r){ clearTimeout(selT); selT = setTimeout(()=>gsay(key,"sel"), Math.max(0,(vend-(actx?actx.currentTime:0))*1000)+400); $("r-title").textContent = r.title; const v = $("r-video"); v.src = r.video; v.play().catch(()=>{}); $("b-next").textContent = si===STAGES.length-1 ? "さいごのステージへ" : "つぎのステージへ"; show("s-reward"); }
   else { show("s-fureai"); fureaiInit(); }
 }
 
@@ -156,23 +162,35 @@ function cleared(){
 const cv = $("cv"), cx = cv.getContext("2d"), W = 360, H = 480;
 (function hi(){ const d = Math.min(window.devicePixelRatio||1, 2); cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); })();
 const COLORS = ["#ff6fae","#a06bff","#ffd84d","#5fd0ff","#7be0a0"];
-let G = null, raf = 0, actx = null;
-function beep(f, t=0.05, v=0.05){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+t); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+t); }catch(e){} }
+let G = null, raf = 0, actx = null, gmute = false, vsrc = null, vend = 0, selT = 0; const VB = {};
+// 音は年齢確認の「はい」やタップのときに使えるようにする（スマホは操作の後しか鳴らせない）
+function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
+function vload(key){ for(const n of ["start","d30","d60","ult","win","sel"]){ const id = key+"_"+n; if(VB[id]) continue; VB[id] = fetch("assets/v_"+id+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).catch(()=>null); } }
+function vstop(){ try{ if(vsrc) vsrc.stop(); }catch(e){} vsrc = null; vend = 0; }
+function gsay(key, n){ const p = VB[key+"_"+n]; if(!p || gmute) return; p.then(buf=>{ if(!buf || !actx || gmute) return; vstop(); const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(); vsrc = s; vend = actx.currentTime+buf.duration; }); }
+$("snd").onclick = () => { gmute = !gmute; $("snd").setAttribute("aria-pressed", !gmute); $("snd").textContent = gmute ? "音 OFF" : "音 ON"; if(gmute) vstop(); else ac(); };
+function beep(f, t=0.05, v=0.05){ if(gmute) return; try{ ac(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+t); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+t); }catch(e){} }
 function startStage(){
   const S = STAGES[si], imgs = [0,30,60,100].map(n => { const i = new Image(); i.src = "assets/st_"+S.key+"_"+n+".jpg"; return i; });
   const bw = (W-16)/S.cols, bh = 22, blocks = [];
   for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
   G = {S, imgs, lv:0, prev:0, fade:0, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
   $("goal").innerHTML = '<span class="nb">壊すほどイラストが変化！</span><span class="nb">ぜんぶ壊すと、</span><span class="nb"><b></b> をゲット！</span>'; $("goal").querySelector("b").textContent = S.goal;
+  ultEnd(true); $("ultv").src = "assets/ult_"+S.key+".mp4"; vload(S.key); gsay(S.key,"start");
   spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
 function launch(){ for(const b of G.balls) if(b.stuck){ const a = (-90 + (Math.random()*50-25))*Math.PI/180; b.vx = Math.cos(a)*G.S.speed; b.vy = Math.sin(a)*G.S.speed; b.stuck = false; } G.ready = false; }
 function hud(){ const n = G.blocks.filter(b=>b.on).length; $("left").textContent = "のこり "+n; $("gi").style.width = Math.min(100,G.gauge)+"%"; $("ult").disabled = G.gauge<100; }
-$("ult").onclick = () => { if(!G || G.gauge<100) return; G.gauge = 0; const src = G.balls.find(b=>!b.stuck) || G.balls[0]; if(src.stuck) launch();
-  for(const d of [-0.6,0.6]){ const sp = G.S.speed, a = Math.atan2(src.vy,src.vx)+d; G.balls.push({x:src.x,y:src.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,stuck:false,pierce:true}); } src.pierce = true; beep(880,0.25,0.07); hud(); };
+// 奥義: ボイス＋奥義アニメ（タップでスキップ）→ 終わったら貫通ボールが増える
+$("ult").onclick = () => { if(!G || G.gauge<100 || G.pause || G.done) return; G.gauge = 0; hud(); gsay(G.S.key,"ult"); beep(880,0.25,0.07);
+  const v = $("ultv"); G.pause = true; $("ultw").hidden = false; try{ v.currentTime = 0; }catch(e){} const p = v.play(); if(p) p.catch(()=>ultEnd()); };
+$("ultv").addEventListener("ended", ()=>ultEnd()); $("ultv").addEventListener("error", ()=>ultEnd()); $("ultw").onclick = () => ultEnd();
+function ultEnd(quiet){ const was = G && G.pause; $("ultw").hidden = true; $("ultv").pause(); if(!G) return; G.pause = false; if(was && !quiet) ultFire(); }
+function ultFire(){ const src = G.balls.find(b=>!b.stuck) || G.balls[0]; if(src.stuck) launch();
+  for(const d of [-0.6,0.6]){ const sp = G.S.speed, a = Math.atan2(src.vy,src.vx)+d; G.balls.push({x:src.x,y:src.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,stuck:false,pierce:true}); } src.pierce = true; hud(); }
 function ptr(e){ const r = cv.getBoundingClientRect(); G.px = Math.max(G.pw/2, Math.min(W-G.pw/2, (e.clientX-r.left)/r.width*W)); }
-cv.addEventListener("pointerdown", e => { if(!G) return; cv.setPointerCapture(e.pointerId); ptr(e); if(G.ready && !G.done) launch(); });
+cv.addEventListener("pointerdown", e => { if(!G) return; ac(); cv.setPointerCapture(e.pointerId); ptr(e); if(G.ready && !G.done) launch(); });
 cv.addEventListener("pointermove", e => { if(G) ptr(e); });
 function step(dt){
   const py = H-36;
@@ -189,10 +207,10 @@ function step(dt){
   }
   G.balls = G.balls.filter(b => b.y < H+20);
   if(!G.balls.length) spawn();
-  if(!G.done && G.blocks.every(k=>!k.on)){ G.done = performance.now(); beep(660,0.15,0.07); setTimeout(()=>beep(990,0.3,0.07),150); }
+  if(!G.done && G.blocks.every(k=>!k.on)){ G.done = performance.now(); gsay(G.S.key,"win"); beep(660,0.15,0.07); setTimeout(()=>beep(990,0.3,0.07),150); }
 }
 // 壊した割合で絵が変わる（本編と同じ 0 → 30% → 60% → 全部）
-function level(){ const n = G.blocks.filter(k=>!k.on).length, r = n/G.total, lv = n>=G.total ? 3 : r>=0.6 ? 2 : r>=0.3 ? 1 : 0; if(lv>G.lv){ G.prev = G.lv; G.lv = lv; G.fade = performance.now(); beep(740,0.18,0.06); } }
+function level(){ const n = G.blocks.filter(k=>!k.on).length, r = n/G.total, lv = n>=G.total ? 3 : r>=0.6 ? 2 : r>=0.3 ? 1 : 0; if(lv>G.lv){ G.prev = G.lv; G.lv = lv; G.fade = performance.now(); beep(740,0.18,0.06); if(lv===1) gsay(G.S.key,"d30"); if(lv===2) gsay(G.S.key,"d60"); } }
 function pic(im, a){ if(!(im.complete && im.naturalWidth)) return; const s = Math.max(W/im.naturalWidth, H/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s; cx.globalAlpha = a; cx.drawImage(im,(W-w)/2,0,w,h); cx.globalAlpha = 1; }
 function draw(){
   cx.clearRect(0,0,W,H);
@@ -211,7 +229,7 @@ function draw(){
 function rr(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
 function loop(t){
   const dt = Math.min(0.033, (t-(G.last||t))/1000); G.last = t;
-  if(!G.done){ step(dt/2); if(!G.done) step(dt/2); }
+  if(!G.done && !G.pause){ step(dt/2); if(!G.done) step(dt/2); }
   draw();
   if(G.done && performance.now()-G.done > 2600){ cleared(); return; }
   raf = requestAnimationFrame(loop);
@@ -225,7 +243,7 @@ function fureaiInit(){
   const RST = [["rapid","連打"],["r_angry","連打: 怒る"],["r_shy","連打: 照れる"]];
   const LOOPS = 2, RAPID_N = 3, RAPID_WIN = 900, STOP_MS = 700;
   const VO = {pet:["pet1","pet2"], chest:["shy1","shy2","shy3"], angry:["pout1","pout2"], sur:["sur1","sur2","sur3"]};
-  const stage = $("stage"), st = $("fst"), V = {}, A = {}; let mute = false;
+  const stage = $("stage"), st = $("fst"), V = {}, A = {}; let mute = gmute; if(mute){ $("b-mute").setAttribute("aria-pressed", true); $("b-mute").textContent = "声を出す"; }
   for(const k of ["pet","chest","angry",...RST.map(s=>s[0])]){ const v = document.createElement("video"); v.src = "assets/"+k+".mp4"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline",""); v.preload = "auto"; stage.append(v); V[k] = v; }
   for(const n of Object.values(VO).flat()){ A[n] = new Audio("assets/"+n+".mp3"); A[n].preload = "auto"; }
   let mode = null, cur = null, taps = [], lastTap = 0, ri = 0, loops = 0, voN = {}, voice = null;
