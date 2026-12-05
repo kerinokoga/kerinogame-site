@@ -165,9 +165,9 @@ const COLORS = ["#ff6fae","#a06bff","#ffd84d","#5fd0ff","#7be0a0"];
 let G = null, raf = 0, actx = null, gmute = false, vsrc = null, vend = 0, selT = 0; const VB = {};
 // 音は年齢確認の「はい」やタップのときに使えるようにする（スマホは操作の後しか鳴らせない）
 function ac(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} return actx; }
-function vload(key){ for(const n of ["start","d30","d60","ult","win","sel"]){ const id = key+"_"+n; if(VB[id] || (n==="ult" && key!=="sera")) continue; VB[id] = fetch("assets/v_"+id+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).catch(()=>null); } }
+function vload(key){ for(const n of ["start","d30","d60","dmg","ult","win","sel"]){ const id = key+"_"+n; if(VB[id] || (n==="ult" && key!=="sera")) continue; VB[id] = fetch("assets/v_"+id+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>ac().decodeAudioData(b,ok,ng))).catch(()=>null); } }
 function vstop(){ try{ if(vsrc) vsrc.stop(); }catch(e){} vsrc = null; vend = 0; }
-function gsay(key, n){ const p = VB[key+"_"+n]; if(!p || gmute) return; p.then(buf=>{ if(!buf || !actx || gmute) return; vstop(); const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(); vsrc = s; vend = actx.currentTime+buf.duration; }); }
+function gsay(key, n, low){ const p = VB[key+"_"+n]; if(!p || gmute) return; p.then(buf=>{ if(!buf || !actx || gmute) return; if(low && actx.currentTime < vend) return; vstop(); const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(); vsrc = s; vend = actx.currentTime+buf.duration; }); }
 $("snd").onclick = () => { gmute = !gmute; $("snd").setAttribute("aria-pressed", !gmute); $("snd").textContent = gmute ? "音 OFF" : "音 ON"; if(gmute) vstop(); else ac(); };
 function beep(f, t=0.05, v=0.05){ if(gmute) return; try{ ac(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+t); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+t); }catch(e){} }
 function startStage(){
@@ -210,7 +210,7 @@ function step(dt){
   if(!G.done && G.blocks.every(k=>!k.on)){ G.done = performance.now(); gsay(G.S.key,"win"); beep(660,0.15,0.07); setTimeout(()=>beep(990,0.3,0.07),150); }
 }
 // 壊した割合で絵が変わる（本編と同じ 0 → 30% → 60% → 全部）
-function level(){ const n = G.blocks.filter(k=>!k.on).length, r = n/G.total, lv = n>=G.total ? 3 : r>=0.6 ? 2 : r>=0.3 ? 1 : 0; if(lv>G.lv){ G.prev = G.lv; G.lv = lv; G.fade = performance.now(); beep(740,0.18,0.06); if(lv===1) gsay(G.S.key,"d30"); if(lv===2) gsay(G.S.key,"d60"); } }
+function level(){ const n = G.blocks.filter(k=>!k.on).length, r = n/G.total, lv = n>=G.total ? 3 : r>=0.6 ? 2 : r>=0.3 ? 1 : 0; if(lv>G.lv){ G.prev = G.lv; G.lv = lv; G.fade = performance.now(); beep(740,0.18,0.06); if(lv===1) gsay(G.S.key,"d30"); if(lv===2) gsay(G.S.key,"d60"); } else if(n<G.total && n%3===2) gsay(G.S.key,"dmg",true); /* ダメージボイス（ほかのセリフ中は鳴らさない） */ }
 function pic(im, a){ if(!(im.complete && im.naturalWidth)) return; const s = Math.max(W/im.naturalWidth, H/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s; cx.globalAlpha = a; cx.drawImage(im,(W-w)/2,0,w,h); cx.globalAlpha = 1; }
 function draw(){
   cx.clearRect(0,0,W,H);
