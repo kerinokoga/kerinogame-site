@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ぶろっくぶれいかー♡ おためしプレイ</title>
+<meta name="description" content="美少女×ブロック崩し「ぶろっくぶれいかー♡」をブラウザでおためし。クリアするときせかえやふれあいを体験できます。18歳以上の方向け。">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0918; --bg2:#161028; --panel:rgba(255,255,255,.05); --border:rgba(255,255,255,.12); --accent:#ff6fae; --accent2:#a06bff; --gold:#ffd84d; --text:#f0edf8; --sub:#a89fc0; --radius:18px; color-scheme:dark; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { background:radial-gradient(1200px 600px at 50% -10%, #2a1848 0%, var(--bg) 60%) fixed, var(--bg); color:var(--text); font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; line-height:1.7; font-size:15px; min-height:100dvh; overflow-x:hidden;
+    padding:12px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); }
+  h1,h2,.brand,.btn { font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif; }
+  .wrap { max-width:460px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:10px; padding:4px 0 10px; }
+  header img { width:36px; height:36px; border-radius:9px; }
+  header .brand { font-weight:800; font-size:17px; }
+  header .tag { margin-left:auto; font-size:11px; color:var(--sub); border:1px solid var(--border); border-radius:999px; padding:2px 9px; white-space:nowrap; }
+  .steps { display:flex; gap:6px; margin:2px 0 12px; }
+  .steps div { flex:1; min-width:0; text-align:center; font-size:11px; color:var(--sub); border:1px solid var(--border); border-radius:10px; padding:5px 2px; background:var(--panel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .steps div.cur { border-color:var(--accent); color:var(--text); }
+  .steps div.got { border-color:var(--gold); color:var(--gold); }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 16px; }
+  h1 { font-size:24px; line-height:1.35; text-wrap:balance; }
+  h1 em { font-style:normal; color:var(--accent); }
+  h2 { font-size:19px; line-height:1.4; text-wrap:balance; }
+  p { color:var(--sub); margin-top:8px; }
+  ul.how { list-style:none; margin-top:12px; display:grid; gap:8px; }
+  ul.how li { display:flex; gap:10px; align-items:flex-start; background:rgba(0,0,0,.22); border-radius:12px; padding:9px 12px; font-size:14px; }
+  ul.how b { color:var(--gold); white-space:nowrap; }
+  .btn { display:block; width:100%; border:0; border-radius:999px; padding:14px 18px; margin-top:16px; font-size:17px; font-weight:800; color:#fff; cursor:pointer; text-align:center; text-decoration:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 8px 24px rgba(255,111,174,.35); }
+  .btn.ghost { background:transparent; border:1px solid var(--border); box-shadow:none; color:var(--text); font-size:14px; padding:10px; }
+  .btn:active { transform:translateY(1px); }
+  #cv { display:block; width:100%; aspect-ratio:3/4; border-radius:16px; border:1px solid var(--border); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .hud { display:flex; align-items:center; gap:10px; margin:10px 0 0; font-size:13px; color:var(--sub); }
+  .gauge { flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .gauge i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--accent)); transition:width .2s; }
+  #ult { border:0; border-radius:999px; padding:8px 16px; font:inherit; font-weight:700; color:#2a1700; background:var(--gold); cursor:pointer; white-space:nowrap; }
+  #ult:disabled { background:rgba(255,255,255,.12); color:var(--sub); cursor:default; }
+  .reward video { display:block; width:100%; max-width:min(300px, calc((100dvh - 330px) * 9 / 16)); margin:14px auto 0; border-radius:16px; border:2px solid var(--gold); background:#000; aspect-ratio:9/16; object-fit:cover; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; color:#2a1700; background:var(--gold); border-radius:999px; padding:2px 12px; margin-bottom:8px; }
+  #stage { position:relative; width:100%; max-width:min(300px, calc((100dvh - 300px) * 9 / 16)); aspect-ratio:9/16; margin:14px auto 0; border-radius:16px; overflow:hidden; border:2px solid var(--gold); background:#000; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #stage img, #stage video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  #stage video { opacity:0; transition:opacity .18s linear; }
+  #stage video.on { opacity:1; }
+  #fst { min-height:24px; margin-top:8px; text-align:center; color:var(--accent); font-weight:700; font-size:14px; }
+  .small { font-size:12px; color:var(--sub); text-align:center; margin-top:10px; }
+  .small a { color:var(--sub); }
+  /* 年齢確認 */
+  #gate { position:fixed; inset:0; z-index:50; background:rgba(8,5,16,.97); display:flex; align-items:center; justify-content:center;
+    padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px)); }
+  #gate .box { max-width:380px; width:100%; text-align:center; background:var(--bg2); border:1px solid var(--border); border-radius:22px; padding:26px 20px; }
+  #gate .n18 { display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:50%; border:3px solid var(--accent); color:var(--accent); font-weight:800; font-size:22px; margin-bottom:12px; font-family:"M PLUS Rounded 1c",sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- 年齢確認: 「はい」を押すまで本文は出さない -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="box" id="gask">
+    <div class="n18">18+</div>
+    <h2 id="gt">年齢の確認</h2>
+    <p>このページには、18 歳未満の方には適さない表現が含まれます。<br>あなたは 18 歳以上ですか？</p>
+    <button class="btn" type="button" id="gy">はい（18 歳以上です）</button>
+    <button class="btn ghost" type="button" id="gn">いいえ</button>
+  </div>
+  <div class="box" id="gno" hidden>
+    <h2>ご利用いただけません</h2>
+    <p>このページは 18 歳以上の方を対象としています。<br>申し訳ありませんが、ページを閉じてください。</p>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header><img src="../assets/logo.png" alt=""><span class="brand">ぶろっくぶれいかー♡</span><span class="tag">おためしプレイ</span></header>
+  <div class="steps" id="steps"><div>① きせかえ</div><div>② きせかえ</div><div>③ ふれあい</div></div>
+
+  <!-- はじめ -->
+  <section class="card" id="s-intro">
+    <h1>ブロックを壊して、<br><em>ごほうび</em>をもらおう。</h1>
+    <p>美少女×ブロック崩し「ぶろっくぶれいかー♡」を、インストールなしで少しだけ遊べます。</p>
+    <ul class="how">
+      <li><b>ステージ 1</b><span>クリアで きせかえ動画「メル（白タイツ）」</span></li>
+      <li><b>ステージ 2</b><span>クリアで きせかえ動画「サキ（小悪魔）」</span></li>
+      <li><b>ステージ 3</b><span>クリアで セラと「ふれあい」</span></li>
+    </ul>
+    <button class="btn" type="button" id="b-start">あそんでみる</button>
+    <p class="small">指（マウス）を左右に動かしてバーを操作します。ボールを落としてもやり直せます。</p>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="s-game" hidden>
+    <canvas id="cv" width="360" height="480" aria-label="ブロック崩し"></canvas>
+    <div class="hud"><span id="left">のこり 0</span><div class="gauge" aria-hidden="true"><i id="gi"></i></div><button type="button" id="ult" disabled>奥義</button></div>
+  </section>
+
+  <!-- きせかえのごほうび -->
+  <section class="card reward" id="s-reward" hidden>
+    <span class="badge">ごほうび GET</span>
+    <h2 id="r-title"></h2>
+    <p>きせかえを手に入れると、ホーム画面でキャラが動きます。</p>
+    <video id="r-video" muted loop playsinline preload="none"></video>
+    <button class="btn" type="button" id="b-next">つぎのステージへ</button>
+  </section>
+
+  <!-- ふれあいのごほうび -->
+  <section class="card" id="s-fureai" hidden>
+    <span class="badge">ごほうび GET</span>
+    <h2>セラと「ふれあい」</h2>
+    <p>頭をなでる／胸をタップ／ほかをタップ／すばやく連打、で反応が変わります。</p>
+    <div id="stage"><img src="assets/sera_base.jpg" alt="セラ"></div>
+    <div id="fst">さわってみてください</div>
+    <button class="btn ghost" type="button" id="b-mute" aria-pressed="false">声を消す</button>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.kerinogame.gachablockbreaker" target="_blank" rel="noopener">つづきはアプリで（無料）</a>
+    <p class="small">アプリでは、もっとたくさんのキャラ・きせかえ・ふれあいが楽しめます。<br>Android 向け／基本プレイ無料（アイテム課金あり）</p>
+  </section>
+
+  <p class="small"><a href="../">公式サイト</a>　・　<a href="../legal.html">利用規約・プライバシーポリシー</a></p>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// ---------- 年齢確認 ----------
+function enter(){ $("gate").hidden = true; $("app").hidden = false; try{ sessionStorage.setItem("age18","1") }catch(e){} }
+$("gy").onclick = enter;
+$("gn").onclick = () => { $("gask").hidden = true; $("gno").hidden = false; };
+try{ if(sessionStorage.getItem("age18")==="1") enter() }catch(e){}
+
+// ---------- 進行 ----------
+const STAGES = [
+  {img:"../assets/char_meru.jpg", cols:5, rows:3, speed:250, reward:{title:"きせかえ「メル（白タイツ）」", video:"../assets/kisekae/k05.mp4"}},
+  {img:"../assets/char_saki.jpg", cols:6, rows:4, speed:270, reward:{title:"きせかえ「サキ（小悪魔）」", video:"../assets/kisekae/m_v076.mp4"}},
+  {img:"../assets/char_sera.jpg", cols:6, rows:5, speed:290, reward:null},
+];
+let si = 0;
+function show(id){ for(const s of ["s-intro","s-game","s-reward","s-fureai"]) $(s).hidden = s!==id; scrollTo(0,0); }
+function steps(){ [...$("steps").children].forEach((d,i)=>{ d.className = i<si ? "got" : (i===si ? "cur" : ""); if(i<si && !d.textContent.startsWith("✓")) d.textContent = "✓ "+d.textContent.slice(2); }); }
+$("b-start").onclick = () => { si = 0; startStage(); };
+$("b-next").onclick = () => { $("r-video").pause(); startStage(); };
+function cleared(){
+  const r = STAGES[si].reward; si++; steps();
+  if(r){ $("r-title").textContent = r.title; const v = $("r-video"); v.src = r.video; v.play().catch(()=>{}); $("b-next").textContent = si===STAGES.length-1 ? "さいごのステージへ" : "つぎのステージへ"; show("s-reward"); }
+  else { show("s-fureai"); fureaiInit(); }
+}
+
+// ---------- ブロック崩し ----------
+const cv = $("cv"), cx = cv.getContext("2d"), W = 360, H = 480;
+(function hi(){ const d = Math.min(window.devicePixelRatio||1, 2); cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); })();
+const COLORS = ["#ff6fae","#a06bff","#ffd84d","#5fd0ff","#7be0a0"];
+let G = null, raf = 0, actx = null;
+function beep(f, t=0.05, v=0.05){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.value = v; g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+t); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+t); }catch(e){} }
+function startStage(){
+  const S = STAGES[si], img = new Image(); img.src = S.img;
+  const bw = (W-16)/S.cols, bh = 22, blocks = [];
+  for(let r=0;r<S.rows;r++) for(let c=0;c<S.cols;c++) blocks.push({x:8+c*bw+2, y:56+r*(bh+4), w:bw-4, h:bh, c:COLORS[(r+c)%COLORS.length], on:true});
+  G = {S, img, blocks, px:W/2, pw:86, balls:[], gauge:0, ready:true, done:0, last:0, total:blocks.length};
+  spawn(); steps(); show("s-game"); hud(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+function spawn(){ G.balls = [{x:G.px, y:H-52, vx:0, vy:0, stuck:true}]; G.ready = true; }
+function launch(){ for(const b of G.balls) if(b.stuck){ const a = (-90 + (Math.random()*50-25))*Math.PI/180; b.vx = Math.cos(a)*G.S.speed; b.vy = Math.sin(a)*G.S.speed; b.stuck = false; } G.ready = false; }
+function hud(){ const n = G.blocks.filter(b=>b.on).length; $("left").textContent = "のこり "+n; $("gi").style.width = Math.min(100,G.gauge)+"%"; $("ult").disabled = G.gauge<100; }
+$("ult").onclick = () => { if(!G || G.gauge<100) return; G.gauge = 0; const src = G.balls.find(b=>!b.stuck) || G.balls[0]; if(src.stuck) launch();
+  for(const d of [-0.6,0.6]){ const sp = G.S.speed, a = Math.atan2(src.vy,src.vx)+d; G.balls.push({x:src.x,y:src.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,stuck:false,pierce:true}); } src.pierce = true; beep(880,0.25,0.07); hud(); };
+function ptr(e){ const r = cv.getBoundingClientRect(); G.px = Math.max(G.pw/2, Math.min(W-G.pw/2, (e.clientX-r.left)/r.width*W)); }
+cv.addEventListener("pointerdown", e => { if(!G) return; cv.setPointerCapture(e.pointerId); ptr(e); if(G.ready && !G.done) launch(); });
+cv.addEventListener("pointermove", e => { if(G) ptr(e); });
+function step(dt){
+  const py = H-36;
+  for(const b of G.balls){
+    if(b.stuck){ b.x = G.px; b.y = py-8; continue; }
+    b.x += b.vx*dt; b.y += b.vy*dt;
+    if(b.x<6){ b.x=6; b.vx=Math.abs(b.vx) } if(b.x>W-6){ b.x=W-6; b.vx=-Math.abs(b.vx) } if(b.y<6){ b.y=6; b.vy=Math.abs(b.vy) }
+    if(b.vy>0 && b.y+6>=py && b.y-6<=py+12 && Math.abs(b.x-G.px)<=G.pw/2+6){ const t = (b.x-G.px)/(G.pw/2), a = (-90+t*60)*Math.PI/180, sp = Math.hypot(b.vx,b.vy); b.vx = Math.cos(a)*sp; b.vy = Math.sin(a)*sp; b.y = py-6; beep(330); }
+    for(const k of G.blocks){ if(!k.on) continue;
+      if(b.x+6>k.x && b.x-6<k.x+k.w && b.y+6>k.y && b.y-6<k.y+k.h){
+        k.on = false; G.gauge += 100/Math.max(8, G.total*0.45); beep(520+Math.random()*200);
+        if(!b.pierce){ const ox = Math.min(b.x+6-k.x, k.x+k.w-(b.x-6)), oy = Math.min(b.y+6-k.y, k.y+k.h-(b.y-6)); if(ox<oy) b.vx = -b.vx; else b.vy = -b.vy; }
+        hud(); break; } }
+  }
+  G.balls = G.balls.filter(b => b.y < H+20);
+  if(!G.balls.length) spawn();
+  if(!G.done && G.blocks.every(k=>!k.on)){ G.done = performance.now(); beep(660,0.15,0.07); setTimeout(()=>beep(990,0.3,0.07),150); }
+}
+function draw(){
+  cx.clearRect(0,0,W,H);
+  if(G.img.complete && G.img.naturalWidth){ const s = Math.max(W/G.img.naturalWidth, H/G.img.naturalHeight), w = G.img.naturalWidth*s, h = G.img.naturalHeight*s; cx.drawImage(G.img,(W-w)/2,0,w,h); }
+  if(!G.done){ cx.fillStyle = "rgba(13,9,24,.35)"; cx.fillRect(0,0,W,H); }
+  for(const k of G.blocks){ if(!k.on) continue; cx.fillStyle = k.c; rr(k.x,k.y,k.w,k.h,6); cx.fill(); cx.fillStyle = "rgba(255,255,255,.28)"; rr(k.x+2,k.y+2,k.w-4,6,3); cx.fill(); }
+  cx.fillStyle = "#fff"; rr(G.px-G.pw/2,H-36,G.pw,12,6); cx.fill();
+  for(const b of G.balls){ cx.beginPath(); cx.arc(b.x,b.y,6,0,7); cx.fillStyle = b.pierce ? "#ffd84d" : "#fff"; cx.fill(); }
+  cx.textAlign = "center"; cx.font = '800 15px "M PLUS Rounded 1c",sans-serif'; cx.fillStyle = "#fff"; cx.shadowColor = "#000"; cx.shadowBlur = 6;
+  cx.fillText("ステージ "+(si+1)+" / "+STAGES.length, W/2, 30);
+  if(G.ready && !G.done){ cx.font = '700 14px "Noto Sans JP",sans-serif'; cx.fillText("タップでスタート", W/2, H-70); }
+  if(G.done){ cx.font = '800 40px "M PLUS Rounded 1c",sans-serif'; cx.fillStyle = "#ffd84d"; cx.fillText("CLEAR!", W/2, H/2); }
+  cx.shadowBlur = 0;
+}
+function rr(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+function loop(t){
+  const dt = Math.min(0.033, (t-(G.last||t))/1000); G.last = t;
+  if(!G.done){ step(dt/2); if(!G.done) step(dt/2); }
+  draw();
+  if(G.done && performance.now()-G.done > 1300){ cleared(); return; }
+  raf = requestAnimationFrame(loop);
+}
+
+// ---------- ふれあい ----------
+let fInit = false;
+function fureaiInit(){
+  if(fInit) return; fInit = true;
+  const ZONE = {head:[.26,.02,.86,.27], chest:[.40,.38,.93,.57]};
+  const RST = [["rapid","連打"],["r_angry","連打: 怒る"],["r_shy","連打: 照れる"]];
+  const LOOPS = 2, RAPID_N = 3, RAPID_WIN = 900, STOP_MS = 700;
+  const VO = {pet:["pet1","pet2"], chest:["shy1","shy2","shy3"], angry:["pout1","pout2"], sur:["sur1","sur2","sur3"]};
+  const stage = $("stage"), st = $("fst"), V = {}, A = {}; let mute = false;
+  for(const k of ["pet","chest","angry",...RST.map(s=>s[0])]){ const v = document.createElement("video"); v.src = "assets/"+k+".mp4"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline",""); v.preload = "auto"; stage.append(v); V[k] = v; }
+  for(const n of Object.values(VO).flat()){ A[n] = new Audio("assets/"+n+".mp3"); A[n].preload = "auto"; }
+  let mode = null, cur = null, taps = [], lastTap = 0, ri = 0, loops = 0, voN = {}, voice = null;
+  function say(kind){ if(mute) return; if(voice && !voice.paused && kind==="sur") return; if(voice) voice.pause(); const l = VO[kind]; voN[kind] = ((voN[kind]??-1)+1)%l.length; voice = A[l[voN[kind]]]; voice.currentTime = 0; voice.play().catch(()=>{}); }
+  function play(k){ for(const [n,v] of Object.entries(V)){ if(n===k) continue; v.classList.remove("on"); setTimeout(()=>{ if(cur!==n) v.pause() },200); } cur = k; if(k){ const v = V[k]; v.currentTime = 0; v.play().catch(()=>{}); v.classList.add("on"); } }
+  function idle(msg){ mode = null; ri = 0; loops = 0; play(null); st.textContent = msg || "さわってみてください"; }
+  function once(k,label,vo){ if(mode==="rapid") return; mode = "once"; play(k); st.textContent = label; say(vo); }
+  for(const k of ["pet","chest","angry"]) V[k].addEventListener("ended", () => { if(cur===k) idle(); });
+  for(const [k] of RST) V[k].addEventListener("ended", () => { if(cur!==k) return;
+    if(performance.now()-lastTap > STOP_MS){ idle(ri===RST.length-1 ? "このつづきは、アプリで ♡" : ""); return; }
+    loops++; if(loops>=LOOPS && ri<RST.length-1){ ri++; loops = 0; play(RST[ri][0]); st.textContent = RST[ri][1]; say("sur"); } else { V[k].currentTime = 0; V[k].play().catch(()=>{}); } });
+  function rapid(){ if(mode!=="rapid"){ mode = "rapid"; ri = 0; loops = 0; play(RST[0][0]); st.textContent = RST[0][1]; } say("sur"); }
+  function zoneOf(x,y){ for(const [n,[a,b,c,d]] of Object.entries(ZONE)) if(x>=a&&x<=c&&y>=b&&y<=d) return n; return "other"; }
+  let down = null;
+  stage.addEventListener("pointerdown", e => { const r = stage.getBoundingClientRect(); down = {x:e.clientX, y:e.clientY, z:zoneOf((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height), pet:false}; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener("pointermove", e => { if(!down) return; if(down.z==="head" && !down.pet && Math.hypot(e.clientX-down.x,e.clientY-down.y)>36){ down.pet = true; once("pet","なでる","pet"); } });
+  stage.addEventListener("pointerup", () => { if(!down) return; const d = down; down = null; if(d.pet) return; const now = performance.now(); lastTap = now; taps = taps.filter(t=>now-t<RAPID_WIN); taps.push(now);
+    if(mode==="rapid" || taps.length>=RAPID_N){ rapid(); return; }
+    if(d.z==="chest") once("chest","胸をタップ","chest"); else if(d.z==="head") once("pet","なでる","pet"); else once("angry","ほかをタップ","angry"); });
+  stage.addEventListener("pointercancel", () => { down = null; });
+  $("b-mute").onclick = () => { mute = !mute; $("b-mute").setAttribute("aria-pressed", mute); $("b-mute").textContent = mute ? "声を出す" : "声を消す"; if(mute && voice) voice.pause(); };
+}
+steps();
+</script>
+</body>
+</html>
